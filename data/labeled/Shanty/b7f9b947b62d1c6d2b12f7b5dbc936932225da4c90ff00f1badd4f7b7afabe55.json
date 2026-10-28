@@ -1,0 +1,12 @@
+{
+  "annotator_id": "Shanty",
+  "workflow_hash": "b7f9b947b62d1c6d2b12f7b5dbc936932225da4c90ff00f1badd4f7b7afabe55",
+  "taxonomy_version": "1.0.0",
+  "timestamp": "2026-10-22T14:09:26.342221+00:00",
+  "started_at": "2026-10-22T14:02:33.020867+00:00",
+  "completed_at": "2026-10-22T14:09:26.342047+00:00",
+  "duration_seconds": 413.32,
+  "annotations": [],
+  "is_defect_free": true,
+  "general_notes": null
+}

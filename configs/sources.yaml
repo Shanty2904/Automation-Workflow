@@ -1,0 +1,43 @@
+# FlowLint Declared Dataset Sources
+# Provenance Classes:
+# - template_curated: Curated templates by established community authors
+# - personal_repo: Individual automation configurations
+# - generated_or_unverified: LLM-generated or unverified mass-dump templates
+# - forum_reported: Defect reports from community forums/issue trackers
+
+sources:
+  - name: "Zie619-n8n-workflows"
+    type: "git_repo"
+    url: "https://github.com/Zie619/n8n-workflows.git"
+    provenance_class: "template_curated"
+    description: "Curated collection of community workflow templates."
+
+  - name: "Danitilahun-templates"
+    type: "git_repo"
+    url: "https://github.com/Danitilahun/n8n-workflow-templates.git"
+    provenance_class: "template_curated"
+    description: "Extensive repository of n8n automation templates."
+
+  - name: "enescingoz-awesome-templates"
+    type: "git_repo"
+    url: "https://github.com/enescingoz/awesome-n8n-templates.git"
+    provenance_class: "template_curated"
+    description: "Curated awesome n8n templates list."
+
+  - name: "oxbshw-open-workflow-library"
+    type: "git_repo"
+    url: "https://github.com/oxbshw/Open-Workflow-Library.git"
+    provenance_class: "template_curated"
+    description: "Open Workflow Library source templates (curated source files)."
+
+  - name: "ritik-prog-templates-5000"
+    type: "git_repo"
+    url: "https://github.com/ritik-prog/n8n-automation-templates-5000.git"
+    provenance_class: "generated_or_unverified"
+    description: "Mass collection of 5000+ automation templates, likely LLM-generated. Kept strictly as separate stratum."
+
+  - name: "wassupjay-free-templates"
+    type: "git_repo"
+    url: "https://github.com/wassupjay/n8n-free-templates.git"
+    provenance_class: "template_curated"
+    description: "Free n8n templates. Contains some author-noted incomplete files requiring validator filtering."

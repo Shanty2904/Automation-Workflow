@@ -1,0 +1,32 @@
+{
+  "nodes": [
+    {
+      "name": "Buggy Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": {
+        "path": "test-issue"
+      }
+    },
+    {
+      "name": "Failing HTTP Post",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.broken.com"
+      }
+    }
+  ],
+  "connections": {
+    "Buggy Webhook": {
+      "main": [
+        [
+          {
+            "node": "Failing HTTP Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

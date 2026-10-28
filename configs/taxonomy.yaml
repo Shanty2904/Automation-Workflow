@@ -1,0 +1,69 @@
+version: "1.0.0"
+title: "FlowLint Defect Taxonomy for n8n Workflows"
+description: "Provisional defect classes refined from visual workflow patterns and empirical mining."
+
+defects:
+  - id: "D01"
+    name: "No error handling"
+    description: "No workflow-level error handler (settings.errorWorkflow or errorTrigger), and critical network/mutating actions lack onError or retryOnFail configuration."
+    severity: "HIGH"
+
+  - id: "D02"
+    name: "Hardcoded secrets"
+    description: "Raw API keys, bearer tokens, or database passwords embedded directly in node parameters/headers instead of secure credential references or environment variables."
+    severity: "CRITICAL"
+
+  - id: "D03"
+    name: "Mutating HTTP call without retry or idempotency safeguard"
+    description: "Mutating HTTP operations (POST, PUT, PATCH, DELETE) lacking transient retry policies or idempotency tracking."
+    severity: "MEDIUM"
+
+  - id: "D04"
+    name: "Unguarded Webhook trigger"
+    description: "Webhook trigger exposed with no authentication and lacking downstream payload deduplication/rate protection."
+    severity: "HIGH"
+
+  - id: "D05"
+    name: "Orphan or unreachable nodes"
+    description: "Nodes with in-degree 0 that are not triggers, or entire workflow lacking an entry-point trigger."
+    severity: "LOW"
+
+  - id: "D06"
+    name: "Uncontrolled loops or cycles"
+    description: "Graph cycles with no detectable termination condition or bounded iteration limit."
+    severity: "HIGH"
+
+  - id: "D07"
+    name: "Unguarded LLM-to-action path"
+    description: "AI/LLM generation output flows directly into an external effect sink (HTTP, email, DB) without intervening validation, IF, or human approval node."
+    severity: "HIGH"
+
+  - id: "D08"
+    name: "Sensitive data flow to external sink"
+    description: "PII or credential attributes propagate from sources to external network/messaging sinks without sanitization."
+    severity: "HIGH"
+
+  - id: "D09"
+    name: "Risky Code-node patterns"
+    description: "JavaScript/Python Code nodes executing dynamic code evaluation (eval, Function), accessing OS/filesystem (child_process, fs), or embedding secrets."
+    severity: "CRITICAL"
+
+  - id: "D10"
+    name: "Unknown node types or invalid typeVersion"
+    description: "Node types not matching valid n8n package naming schemas or invalid non-integer/missing typeVersion numbers."
+    severity: "MEDIUM"
+
+  - id: "D11"
+    name: "Disabled nodes on active path"
+    description: "A node with disabled: true positioned in the active sequence between trigger and downstream consumers."
+    severity: "LOW"
+
+  - id: "D12"
+    name: "Broken expression references"
+    description: "Parameter expressions referencing node names that do not exist in the workflow graph ($node['...'] or $('...')). "
+    severity: "MEDIUM"
+
+  - id: "OTHER"
+    name: "Other / New Defect Candidate"
+    description: "Uncatalogued defect class for open-coding analysis and emerging taxonomy refinement."
+    severity: "INFO"

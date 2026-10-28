@@ -1,0 +1,10 @@
+{
+  "workflow_hash": "e487249a45fddc125b5da30f74c2931815857fab69bdc7d3f1139235b9fce454",
+  "source_url": "https://community.n8n.io/t/http-request-fails-with-no-retry/49821",
+  "description": "Community reported HTTP POST dropping without retry under network timeouts",
+  "defect_class": "D03",
+  "node_name": "Failing HTTP Post",
+  "reported_date": "2026-10-08T08:57:10.721177+00:00",
+  "imported_at": "2026-10-08T08:57:10.721187+00:00",
+  "provenance_class": "forum_reported"
+}
