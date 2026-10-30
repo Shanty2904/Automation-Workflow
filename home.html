@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Workflow Sentinel &mdash; Research Studio for n8n Workflow Security</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Times New Roman via Google Fonts equivalent: Tinos (metrically identical) for web, with TNR fallback -->
+  <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Times New Roman"', 'Tinos', 'Georgia', 'serif'],
+            body: ['"Times New Roman"', 'Tinos', 'Georgia', 'serif'],
+          },
+          colors: {
+            forest: {
+              950: '#0E1410',
+              900: '#1C2620',
+              850: '#222E28',
+              800: '#2A3830',
+              700: '#344840',
+              600: '#4A6358',
+              500: '#627A6E',
+              400: '#8AA89A',
+              300: '#B0C8BC',
+              200: '#D0E0D8',
+              100: '#EBF3EF',
+            },
+            gold: {
+              600: '#8B7232',
+              500: '#B39248',
+              400: '#D4AF62',
+              300: '#E8CC8A',
+              200: '#F2DFA8',
+              100: '#FAF2D8',
+            },
+            cream: {
+              900: '#F5F0E8',
+              800: '#F8F4EE',
+              700: '#FAF7F2',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      font-family: "Times New Roman", Tinos, Georgia, serif;
+    }
+
+    body {
+      background-color: #1C2620;
+      color: #D0E0D8;
+    }
+
+    /* Refined noise texture overlay on body */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Sections relative so they sit above noise */
+    header, main, section, footer { position: relative; z-index: 1; }
+
+    /* Elegant horizontal rule */
+    .divider {
+      border: none;
+      height: 1px;
+      background: linear-gradient(to right, transparent, rgba(180, 200, 190, 0.3), transparent);
+      margin: 0 auto;
+    }
+
+    /* Flowchart cards */
+    .flow-card {
+      background: rgba(34, 46, 40, 0.85);
+      border: 1px solid rgba(180, 200, 190, 0.12);
+      border-radius: 2px;
+      transition: border-color 0.3s ease, transform 0.2s ease;
+    }
+    .flow-card:hover {
+      border-color: rgba(180, 200, 190, 0.3);
+      transform: translateY(-2px);
+    }
+
+    /* Arrow connector */
+    .flow-arrow {
+      color: rgba(180, 200, 190, 0.35);
+      font-size: 1.5rem;
+      line-height: 1;
+      text-align: center;
+    }
+
+    /* Navbar glass */
+    .navbar {
+      background: rgba(14, 20, 16, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(180, 200, 190, 0.1);
+    }
+
+    /* Primary CTA button */
+    .btn-primary {
+      background: #D4AF62;
+      color: #1C2620;
+      border: none;
+      font-family: "Times New Roman", Tinos, serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      padding: 0.85rem 2.5rem;
+      transition: background 0.25s ease, transform 0.15s ease;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background: #E8CC8A;
+      transform: translateY(-1px);
+    }
+
+    /* Secondary outlined button */
+    .btn-outline {
+      background: transparent;
+      color: #D0E0D8;
+      border: 1px solid rgba(208, 224, 216, 0.4);
+      font-family: "Times New Roman", Tinos, serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      padding: 0.85rem 2.5rem;
+      transition: border-color 0.25s ease, color 0.25s ease;
+      cursor: pointer;
+    }
+    .btn-outline:hover {
+      border-color: rgba(208, 224, 216, 0.8);
+      color: #EBF3EF;
+    }
+
+    /* Stat card */
+    .stat-card {
+      background: rgba(34, 46, 40, 0.7);
+      border: 1px solid rgba(180, 200, 190, 0.1);
+      border-top: 2px solid #D4AF62;
+    }
+
+    /* Defect rule row */
+    .rule-row:nth-child(even) {
+      background: rgba(34, 46, 40, 0.6);
+    }
+    .rule-row:nth-child(odd) {
+      background: rgba(26, 36, 30, 0.4);
+    }
+
+    /* Feature card */
+    .feature-card {
+      background: rgba(34, 46, 40, 0.5);
+      border: 1px solid rgba(180, 200, 190, 0.1);
+      border-left: 3px solid #D4AF62;
+      transition: background 0.25s ease;
+    }
+    .feature-card:hover {
+      background: rgba(34, 46, 40, 0.8);
+    }
+
+    /* Phase badge */
+    .phase-badge {
+      background: rgba(212, 175, 98, 0.12);
+      border: 1px solid rgba(212, 175, 98, 0.3);
+      color: #D4AF62;
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.7rem;
+      display: inline-block;
+    }
+
+    /* Section label */
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: #D4AF62;
+      font-style: normal;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #1C2620; }
+    ::-webkit-scrollbar-thumb { background: rgba(180, 200, 190, 0.3); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(212, 175, 98, 0.5); }
+
+    /* Hero gradient */
+    .hero-glow {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(ellipse at center, rgba(212, 175, 98, 0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Image placeholder styling */
+    .img-placeholder {
+      background: rgba(34, 46, 40, 0.8);
+      border: 1px dashed rgba(180, 200, 190, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(180, 200, 190, 0.4);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* Pipeline connector lines */
+    .pipeline-line {
+      border-top: 1px dashed rgba(180, 200, 190, 0.25);
+      position: relative;
+    }
+    .pipeline-line::after {
+      content: '&#9654;';
+      position: absolute;
+      right: -8px;
+      top: -9px;
+      color: rgba(212, 175, 98, 0.5);
+      font-size: 0.7rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- ============================================================ -->
+  <!-- NAVIGATION BAR                                      -->
+  <!-- ============================================================ -->
+  <nav class="navbar sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-8 h-16 flex items-center justify-between">
+
+      <!-- Logo + Wordmark -->
+      <div class="flex items-center gap-4">
+        <!-- Replace src with your actual logo PNG -->
+        <img src="images/logo.png" alt="Workflow Sentinel Logo"
+             class="h-8 w-8 object-contain"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+        <div class="h-8 w-8 items-center justify-center hidden" style="display:none">
+          <div class="w-6 h-6 border border-current opacity-60" style="transform:rotate(45deg)"></div>
+        </div>
+        <div>
+          <div class="text-sm font-bold tracking-widest uppercase text-cream-900" style="letter-spacing:0.2em">
+            Workflow Sentinel
+          </div>
+          <div class="text-xs opacity-50 tracking-wider" style="font-size:0.6rem; letter-spacing:0.15em">
+            Research Studio &middot; n8n Static Analysis
+          </div>
+        </div>
+      </div>
+
+      <!-- Center nav links -->
+      <div class="hidden md:flex items-center gap-10 text-xs tracking-widest uppercase" style="letter-spacing:0.15em">
+        <a href="#methodology" class="opacity-60 hover:opacity-100 transition">Methodology</a>
+        <a href="#defects" class="opacity-60 hover:opacity-100 transition">Defect Classes</a>
+        <a href="#results" class="opacity-60 hover:opacity-100 transition">Results</a>
+        <a href="#pipeline" class="opacity-60 hover:opacity-100 transition">Pipeline</a>
+      </div>
+
+      <!-- CTA -->
+      <a href="app.html" class="btn-primary" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none; cursor:pointer; ">Launch Studio &rarr;</a>
+
+    </div>
+  </nav>
+
+  <!-- ============================================================ -->
+  <!-- HERO SECTION                                        -->
+  <!-- ============================================================ -->
+  <section class="relative min-h-screen flex flex-col justify-center overflow-hidden" style="padding: 8rem 2rem 6rem">
+
+    <!-- Ambient glow -->
+    <div class="hero-glow" style="top:-100px; left:50%; transform:translateX(-50%)"></div>
+
+    <div class="max-w-6xl mx-auto w-full">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+
+        <!-- Left: Text Content -->
+        <div class="space-y-10">
+          <div>
+            <span class="section-label">Final Year Research Thesis &middot; Computer Science</span>
+            <h1 class="mt-6 text-cream-900 leading-tight" style="font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight:700; line-height:1.15">
+              Static Analysis &amp;<br>
+              <span style="color:#D4AF62">Automated Repair</span><br>
+              for Visual Workflows
+            </h1>
+            <p class="mt-8 leading-loose opacity-70" style="font-size:1.05rem; max-width:480px">
+              A research-grade platform engineered to detect security vulnerabilities,
+              logic defects, and reliability failures in <em>n8n</em> workflow automation
+              definitions &mdash; without sending your data to the cloud.
+            </p>
+          </div>
+
+          <!-- Key Claims -->
+          <div class="space-y-4">
+            <div class="flex items-start gap-4">
+              <span style="color:#D4AF62; font-size:1.2rem; margin-top:2px">&mdash;</span>
+              <p class="opacity-75 leading-relaxed" style="font-size:0.9rem">
+                <strong class="text-cream-900">82% defect recall</strong> on verified synthetic benchmarks,
+                compared to 16% for the industry structural linter baseline.
+              </p>
+            </div>
+            <div class="flex items-start gap-4">
+              <span style="color:#D4AF62; font-size:1.2rem; margin-top:2px">&mdash;</span>
+              <p class="opacity-75 leading-relaxed" style="font-size:0.9rem">
+                <strong class="text-cream-900">9,120 real-world workflows</strong> curated across 6 provenance
+                classes using canonical AST hashing and stratified splits.
+              </p>
+            </div>
+            <div class="flex items-start gap-4">
+              <span style="color:#D4AF62; font-size:1.2rem; margin-top:2px">&mdash;</span>
+              <p class="opacity-75 leading-relaxed" style="font-size:0.9rem">
+                <strong class="text-cream-900">RFC 6902 automated repair</strong> generating surgical JSON patches
+                with mathematically verified zero-regression invariants.
+              </p>
+            </div>
+          </div>
+
+          <!-- CTA Buttons -->
+          <div class="flex flex-wrap gap-5 pt-4">
+            <a href="app.html" class="btn-primary" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none; cursor:pointer; ">Open the Studio &rarr;</a>
+            <a href="#methodology" class="btn-outline" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none; cursor:pointer;">Explore Methodology</a>
+          </div>
+        </div>
+
+        <!-- Right: Reference visual / project overview illustration -->
+        <div class="relative">
+          <!-- Replace with your actual hero image PNG -->
+          <div class="relative">
+            <img src="images/hero_visual.png" alt="Workflow Sentinel Interface Preview"
+                 class="w-full rounded-sm shadow-2xl"
+                 style="border: 1px solid rgba(180,200,190,0.15)"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+            <!-- Fallback when no image: rendered project preview card -->
+            <div class="hidden" style="display:block">
+              <div style="background:rgba(14,20,16,0.9); border:1px solid rgba(180,200,190,0.15); border-radius:2px; padding:2rem; font-size:0.78rem">
+                <div class="flex items-center gap-3 mb-6 pb-4" style="border-bottom:1px solid rgba(180,200,190,0.1)">
+                  <div style="width:8px;height:8px;border-radius:50%;background:#D4AF62"></div>
+                  <span style="letter-spacing:0.15em; opacity:0.5; font-size:0.65rem; text-transform:uppercase">Workflow Sentinel &middot; Analysis Engine</span>
+                </div>
+                <div class="space-y-3">
+                  <div style="background:rgba(212,175,98,0.08); border:1px solid rgba(212,175,98,0.2); padding:0.75rem 1rem; border-radius:1px">
+                    <div style="color:#D4AF62; font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:0.25rem">D08 &middot; Critical</div>
+                    <div style="opacity:0.8">Unsanitized expression interpolated into shell execution parameter</div>
+                  </div>
+                  <div style="background:rgba(180,200,190,0.05); border:1px solid rgba(180,200,190,0.1); padding:0.75rem 1rem; border-radius:1px">
+                    <div style="color:#8AA89A; font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:0.25rem">D04 &middot; High</div>
+                    <div style="opacity:0.8">Bearer token detected: entropy H = 4.21 bits/symbol</div>
+                  </div>
+                  <div style="background:rgba(180,200,190,0.05); border:1px solid rgba(180,200,190,0.1); padding:0.75rem 1rem; border-radius:1px">
+                    <div style="color:#8AA89A; font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; margin-bottom:0.25rem">Taint Path &middot; Active</div>
+                    <div style="opacity:0.8">Public Webhook &rarr; Shell Executor (unsanitized)</div>
+                  </div>
+                  <div class="mt-5 pt-4" style="border-top:1px solid rgba(180,200,190,0.1); display:flex; justify-content:space-between; opacity:0.5; font-size:0.65rem; letter-spacing:0.1em">
+                    <span>2 NODES ANALYZED</span>
+                    <span>2 DEFECTS DETECTED</span>
+                    <span>RFC 6902 PATCH READY</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-2 opacity-30">
+      <span style="font-size:0.6rem; letter-spacing:0.25em; text-transform:uppercase">Scroll</span>
+      <div style="width:1px; height:40px; background:linear-gradient(to bottom, rgba(208,224,216,0.6), transparent)"></div>
+    </div>
+  </section>
+
+  <hr class="divider" style="max-width:900px">
+
+  <!-- ============================================================ -->
+  <!-- STATS BAR                                           -->
+  <!-- ============================================================ -->
+  <section style="padding: 5rem 2rem">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+
+        <div class="stat-card p-8 text-center">
+          <div style="font-size:2.8rem; font-weight:700; color:#D4AF62; line-height:1">9,120</div>
+          <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; opacity:0.55; margin-top:0.75rem">Curated Workflows</div>
+          <div style="font-size:0.8rem; opacity:0.45; margin-top:0.5rem; font-style:italic">Real-world corpus</div>
+        </div>
+
+        <div class="stat-card p-8 text-center">
+          <div style="font-size:2.8rem; font-weight:700; color:#D4AF62; line-height:1">82.0<span style="font-size:1.8rem">%</span></div>
+          <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; opacity:0.55; margin-top:0.75rem">Defect Recall</div>
+          <div style="font-size:0.8rem; opacity:0.45; margin-top:0.5rem; font-style:italic">F<sub>1</sub> = 0.901</div>
+        </div>
+
+        <div class="stat-card p-8 text-center">
+          <div style="font-size:2.8rem; font-weight:700; color:#D4AF62; line-height:1">12</div>
+          <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; opacity:0.55; margin-top:0.75rem">Defect Classes</div>
+          <div style="font-size:0.8rem; opacity:0.45; margin-top:0.5rem; font-style:italic">D01 through D12</div>
+        </div>
+
+        <div class="stat-card p-8 text-center">
+          <div style="font-size:2.8rem; font-weight:700; color:#D4AF62; line-height:1">88</div>
+          <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; opacity:0.55; margin-top:0.75rem">Tests Passing</div>
+          <div style="font-size:0.8rem; opacity:0.45; margin-top:0.5rem; font-style:italic">100% pass rate</div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" style="max-width:900px">
+
+  <!-- ============================================================ -->
+  <!-- SECTION: WHAT IS THIS PROJECT?                      -->
+  <!-- ============================================================ -->
+  <section style="padding: 6rem 2rem" id="methodology">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-start">
+
+        <div>
+          <span class="section-label">The Problem</span>
+          <h2 class="text-cream-900 mt-6 leading-snug" style="font-size:2.2rem; font-weight:700">
+            Visual Workflows Have<br>No Static Safety Net
+          </h2>
+          <div class="mt-8 space-y-6 opacity-70 leading-loose" style="font-size:0.95rem">
+            <p>
+              Platforms like <em>n8n</em> represent enterprise automation logic as large
+              JSON-encoded directed multigraphs &mdash; nodes wired together visually, executing in sequence.
+              A single misconfiguration can silently deploy a pipeline that executes arbitrary shell commands,
+              leaks database credentials, or creates infinite execution loops.
+            </p>
+            <p>
+              Traditional text-based linters cannot understand these graph semantics. Schema validators
+              only check whether JSON keys exist &mdash; they cannot trace how data flows from an untrusted
+              webhook body through transformation nodes into a shell execution sink.
+            </p>
+            <p>
+              <strong class="text-cream-900">Workflow Sentinel</strong> is the first research system
+              to apply inter-procedural static analysis and taint tracking natively to visual
+              workflow JSON definitions, operating entirely locally with zero cloud dependency.
+            </p>
+          </div>
+        </div>
+
+        <!-- Problem illustration: Baseline comparison -->
+        <div class="space-y-5">
+          <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; opacity:0.5; margin-bottom:1.5rem">
+            Baseline Comparison: Recall on 50 Synthetic Mutants
+          </div>
+
+          <!-- FlowLint bar -->
+          <div>
+            <div class="flex justify-between mb-2" style="font-size:0.8rem">
+              <span class="text-cream-900 font-bold">Workflow Sentinel <span style="color:#D4AF62">(Our System)</span></span>
+              <span style="color:#D4AF62; font-weight:700">82.0%</span>
+            </div>
+            <div style="background:rgba(180,200,190,0.1); height:8px; border-radius:1px; overflow:hidden">
+              <div style="background:linear-gradient(to right, #D4AF62, #E8CC8A); height:100%; width:82%; border-radius:1px"></div>
+            </div>
+            <div style="font-size:0.7rem; opacity:0.45; margin-top:0.4rem; font-style:italic">F<sub>1</sub> = 0.901 &middot; CI: [0.824, 0.958]</div>
+          </div>
+
+          <!-- valn8n bar -->
+          <div>
+            <div class="flex justify-between mb-2" style="font-size:0.8rem">
+              <span style="opacity:0.7">valn8n (Structural Linter)</span>
+              <span style="opacity:0.7">16.0%</span>
+            </div>
+            <div style="background:rgba(180,200,190,0.1); height:8px; border-radius:1px; overflow:hidden">
+              <div style="background:rgba(180,200,190,0.35); height:100%; width:16%; border-radius:1px"></div>
+            </div>
+            <div style="font-size:0.7rem; opacity:0.35; margin-top:0.4rem; font-style:italic">F<sub>1</sub> = 0.276 &middot; CI: [0.113, 0.413]</div>
+          </div>
+
+          <!-- Regex bar -->
+          <div>
+            <div class="flex justify-between mb-2" style="font-size:0.8rem">
+              <span style="opacity:0.5">naive_regex (Text Search)</span>
+              <span style="opacity:0.5">2.0%</span>
+            </div>
+            <div style="background:rgba(180,200,190,0.1); height:8px; border-radius:1px; overflow:hidden">
+              <div style="background:rgba(180,200,190,0.2); height:100%; width:2%; border-radius:1px"></div>
+            </div>
+            <div style="font-size:0.7rem; opacity:0.25; margin-top:0.4rem; font-style:italic">F<sub>1</sub> = 0.039 &middot; CI: [0.000, 0.113]</div>
+          </div>
+
+          <div class="mt-8 pt-6" style="border-top:1px solid rgba(180,200,190,0.1); font-size:0.78rem; opacity:0.55; font-style:italic; line-height:1.8">
+            Metrics computed with 1,000-resample non-parametric bootstrap at 95% confidence intervals.
+            Precision = 100% for all systems (zero false positives).
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" style="max-width:900px">
+
+  <!-- ============================================================ -->
+  <!-- SECTION: SYSTEM FLOWCHART / ARCHITECTURE            -->
+  <!-- ============================================================ -->
+  <section style="padding: 6rem 2rem" id="pipeline">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="text-center mb-16">
+        <span class="section-label">System Architecture</span>
+        <h2 class="text-cream-900 mt-6 leading-snug" style="font-size:2.2rem; font-weight:700">
+          Analysis Pipeline
+        </h2>
+        <p class="mt-4 opacity-60 leading-relaxed mx-auto" style="max-width:560px; font-size:0.95rem; font-style:italic">
+          From raw n8n JSON definition to verified RFC 6902 repair patch &mdash; every step is
+          deterministic, locally executed, and audit-logged.
+        </p>
+      </div>
+
+      <!-- Flowchart &mdash; horizontal top row -->
+      <div class="space-y-4">
+
+        <!-- Row 1: Input &rarr; Parse &rarr; Graph -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-0 items-center">
+
+          <div class="flow-card p-6 text-center">
+            <img src="images/icon_workflow.png" alt="" class="h-10 w-10 mx-auto mb-3 object-contain opacity-70"
+                 onerror="this.style.display='none'">
+            <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#D4AF62; margin-bottom:0.5rem">Input</div>
+            <div class="text-cream-900 font-bold" style="font-size:0.9rem">n8n Workflow</div>
+            <div style="font-size:0.75rem; opacity:0.5; margin-top:0.4rem; font-style:italic">JSON definition file</div>
+          </div>
+
+          <div class="flow-arrow text-center py-4">
+            <div class="hidden md:flex items-center justify-center">
+              <div class="pipeline-line flex-1"></div>
+              <span style="color:#D4AF62; font-size:0.9rem; margin:0 0.5rem">&#9654;</span>
+            </div>
+            <div class="md:hidden text-center opacity-30">&darr;</div>
+          </div>
+
+          <div class="flow-card p-6 text-center">
+            <img src="images/icon_parser.png" alt="" class="h-10 w-10 mx-auto mb-3 object-contain opacity-70"
+                 onerror="this.style.display='none'">
+            <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#D4AF62; margin-bottom:0.5rem">Phase 1</div>
+            <div class="text-cream-900 font-bold" style="font-size:0.9rem">Defensive Parser</div>
+            <div style="font-size:0.75rem; opacity:0.5; margin-top:0.4rem; font-style:italic">Pydantic models + expressions</div>
+          </div>
+
+          <div class="flow-arrow text-center py-4">
+            <div class="hidden md:flex items-center justify-center">
+              <div class="pipeline-line flex-1"></div>
+              <span style="color:#D4AF62; font-size:0.9rem; margin:0 0.5rem">&#9654;</span>
+            </div>
+            <div class="md:hidden text-center opacity-30">&darr;</div>
+          </div>
+
+          <div class="flow-card p-6 text-center">
+            <img src="images/icon_graph.png" alt="" class="h-10 w-10 mx-auto mb-3 object-contain opacity-70"
+                 onerror="this.style.display='none'">
+            <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#D4AF62; margin-bottom:0.5rem">Phase 1</div>
+            <div class="text-cream-900 font-bold" style="font-size:0.9rem">Execution Graph</div>
+            <div style="font-size:0.75rem; opacity:0.5; margin-top:0.4rem; font-style:italic">networkx MultiDiGraph</div>
+          </div>
+
+        </div>
+
+        <!-- Down arrow -->
+        <div class="text-center opacity-30" style="font-size:1.5rem; line-height:1; padding:0.5rem 0; color:#D4AF62">&darr;</div>
+
+        <!-- Row 2: Static Rules + Taint Side by Side -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <div class="flow-card p-8 space-y-4">
+            <div>
+              <img src="images/icon_rules.png" alt="" class="h-10 w-10 mb-4 object-contain opacity-70"
+                   onerror="this.style.display='none'">
+              <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#D4AF62; margin-bottom:0.5rem">Phase 4</div>
+              <div class="text-cream-900 font-bold text-lg">Static Rule Engine</div>
+              <div style="font-size:0.8rem; opacity:0.6; margin-top:0.4rem; font-style:italic">12 empirical defect classes (D01&ndash;D12)</div>
+            </div>
+            <div class="space-y-2" style="font-size:0.78rem; opacity:0.65; line-height:1.8">
+              <div>Shannon entropy secret detection (H &ge; 3.8)</div>
+              <div>Tarjan's SCC cycle / loop detection</div>
+              <div>Expression reference validation</div>
+              <div>Unguarded LLM-to-action path detection</div>
+              <div>Broken node connections and type verification</div>
+            </div>
+          </div>
+
+          <div class="flow-card p-8 space-y-4">
+            <div>
+              <img src="images/icon_taint.png" alt="" class="h-10 w-10 mb-4 object-contain opacity-70"
+                   onerror="this.style.display='none'">
+              <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#D4AF62; margin-bottom:0.5rem">Phase 5</div>
+              <div class="text-cream-900 font-bold text-lg">Inter-Procedural Taint Tracker</div>
+              <div style="font-size:0.8rem; opacity:0.6; margin-top:0.4rem; font-style:italic">Source &rarr; Path &rarr; Sanitizer &rarr; Sink model</div>
+            </div>
+            <div class="space-y-2" style="font-size:0.78rem; opacity:0.65; line-height:1.8">
+              <div>Untrusted trigger source identification</div>
+              <div>Expression cross-node reference tracing</div>
+              <div>Cryptographic sanitizer verification</div>
+              <div>Conditional branch guard analysis</div>
+              <div>Dangerous sink classification and alerting</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Down arrow -->
+        <div class="text-center opacity-30" style="font-size:1.5rem; line-height:1; padding:0.5rem 0; color:#D4AF62">&darr;</div>
+
+        <!-- Row 3: Findings &rarr; Repair &rarr; Verified Output -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-0 items-center">
+
+          <div class="flow-card p-6 text-center">
+            <img src="images/icon_findings.png" alt="" class="h-10 w-10 mx-auto mb-3 object-contain opacity-70"
+                 onerror="this.style.display='none'">
+            <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#D4AF62; margin-bottom:0.5rem">Combined</div>
+            <div class="text-cream-900 font-bold" style="font-size:0.9rem">Findings</div>
+            <div style="font-size:0.75rem; opacity:0.5; margin-top:0.4rem; font-style:italic">SARIF v2.1.0 export</div>
+          </div>
+
+          <div class="flow-arrow text-center py-4">
+            <div class="hidden md:flex items-center justify-center">
+              <div class="pipeline-line flex-1"></div>
+              <span style="color:#D4AF62; font-size:0.9rem; margin:0 0.5rem">&#9654;</span>
+            </div>
+            <div class="md:hidden text-center opacity-30">&darr;</div>
+          </div>
+
+          <div class="flow-card p-6 text-center" style="border-color:rgba(212,175,98,0.3)">
+            <img src="images/icon_repair.png" alt="" class="h-10 w-10 mx-auto mb-3 object-contain opacity-70"
+                 onerror="this.style.display='none'">
+            <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#D4AF62; margin-bottom:0.5rem">Phase 7</div>
+            <div class="text-cream-900 font-bold" style="font-size:0.9rem">Automated Repair</div>
+            <div style="font-size:0.75rem; opacity:0.5; margin-top:0.4rem; font-style:italic">RFC 6902 JSON patch synthesis</div>
+          </div>
+
+          <div class="flow-arrow text-center py-4">
+            <div class="hidden md:flex items-center justify-center">
+              <div class="pipeline-line flex-1"></div>
+              <span style="color:#D4AF62; font-size:0.9rem; margin:0 0.5rem">&#9654;</span>
+            </div>
+            <div class="md:hidden text-center opacity-30">&darr;</div>
+          </div>
+
+          <div class="flow-card p-6 text-center" style="border-color:rgba(138,168,154,0.3)">
+            <img src="images/icon_verified.png" alt="" class="h-10 w-10 mx-auto mb-3 object-contain opacity-70"
+                 onerror="this.style.display='none'">
+            <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#8AA89A; margin-bottom:0.5rem">Output</div>
+            <div class="text-cream-900 font-bold" style="font-size:0.9rem">Repaired Workflow</div>
+            <div style="font-size:0.75rem; opacity:0.5; margin-top:0.4rem; font-style:italic">0 regressions verified</div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" style="max-width:900px">
+
+  <!-- ============================================================ -->
+  <!-- SECTION: DEFECT CLASS TABLE                         -->
+  <!-- ============================================================ -->
+  <section style="padding: 6rem 2rem" id="defects">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-20 items-start">
+
+        <!-- Left: Heading + explanation -->
+        <div class="lg:col-span-1">
+          <span class="section-label">Taxonomy</span>
+          <h2 class="text-cream-900 mt-6 leading-snug" style="font-size:2rem; font-weight:700">
+            12 Empirical<br>Defect Classes
+          </h2>
+          <p class="mt-6 leading-loose opacity-65" style="font-size:0.9rem">
+            Derived through open-coding of real-world n8n forum reports, systematic inspection of
+            community workflow templates, and cross-validated with manual ground-truth annotation
+            (Cohen's &kappa; agreement protocol).
+          </p>
+          <div class="mt-8 space-y-4" style="font-size:0.82rem">
+            <div style="display:flex; align-items:center; gap:0.75rem">
+              <div style="width:10px;height:10px;background:#c0392b;border-radius:2px;flex-shrink:0"></div>
+              <span style="opacity:0.7">Critical &mdash; immediate security risk or crash</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.75rem">
+              <div style="width:10px;height:10px;background:#e67e22;border-radius:2px;flex-shrink:0"></div>
+              <span style="opacity:0.7">High &mdash; exploitable or reliability-breaking</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.75rem">
+              <div style="width:10px;height:10px;background:#D4AF62;border-radius:2px;flex-shrink:0"></div>
+              <span style="opacity:0.7">Medium &mdash; degrades correctness or safety</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:0.75rem">
+              <div style="width:10px;height:10px;background:#8AA89A;border-radius:2px;flex-shrink:0"></div>
+              <span style="opacity:0.7">Info / Low &mdash; technical debt, best-practice</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Defect Table -->
+        <div class="lg:col-span-2">
+          <div style="border:1px solid rgba(180,200,190,0.12); border-radius:2px; overflow:hidden; font-size:0.82rem">
+
+            <!-- Table header -->
+            <div style="background:rgba(14,20,16,0.9); display:grid; grid-template-columns:56px 1fr 70px; padding:0.75rem 1.25rem; border-bottom:1px solid rgba(180,200,190,0.15); font-size:0.65rem; letter-spacing:0.18em; text-transform:uppercase; opacity:0.5">
+              <div>Class</div>
+              <div>Description</div>
+              <div>Severity</div>
+            </div>
+
+            <!-- Rows -->
+            <div class="rule-row" style="display:grid; grid-template-columns:56px 1fr 70px; padding:0.85rem 1.25rem; align-items:start">
+              <div style="color:#D4AF62; font-weight:700; font-family:monospace; font-size:0.82rem">D01</div>
+              <div>
+                <div class="text-cream-900" style="font-weight:600">Missing Error Handler</div>
+                <div style="opacity:0.5; font-style:italic; font-size:0.75rem; margin-top:0.2rem">HTTP, SQL, shell nodes without retry or onError fallback</div>
+              </div>
+              <div style="color:#e67e22; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase">MEDIUM</div>
+            </div>
+
+            <div class="rule-row" style="display:grid; grid-template-columns:56px 1fr 70px; padding:0.85rem 1.25rem; align-items:start">
+              <div style="color:#D4AF62; font-weight:700; font-family:monospace; font-size:0.82rem">D02</div>
+              <div>
+                <div class="text-cream-900" style="font-weight:600">Hardcoded Secrets</div>
+                <div style="opacity:0.5; font-style:italic; font-size:0.75rem; margin-top:0.2rem">API tokens, bearer keys (Shannon entropy H &ge; 3.8)</div>
+              </div>
+              <div style="color:#e67e22; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase">HIGH</div>
+            </div>
+
+            <div class="rule-row" style="display:grid; grid-template-columns:56px 1fr 70px; padding:0.85rem 1.25rem; align-items:start">
+              <div style="color:#D4AF62; font-weight:700; font-family:monospace; font-size:0.82rem">D03</div>
+              <div>
+                <div class="text-cream-900" style="font-weight:600">Mutating HTTP Without Retry</div>
+                <div style="opacity:0.5; font-style:italic; font-size:0.75rem; margin-top:0.2rem">POST / PUT / DELETE calls with no idempotency or retryOnFail</div>
+              </div>
+              <div style="color:#D4AF62; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase">MEDIUM</div>
+            </div>
+
+            <div class="rule-row" style="display:grid; grid-template-columns:56px 1fr 70px; padding:0.85rem 1.25rem; align-items:start">
+              <div style="color:#D4AF62; font-weight:700; font-family:monospace; font-size:0.82rem">D04</div>
+              <div>
+                <div class="text-cream-900" style="font-weight:600">Unguarded Webhook Trigger</div>
+                <div style="opacity:0.5; font-style:italic; font-size:0.75rem; margin-top:0.2rem">Public endpoint with no authentication or rate-limit guard</div>
+              </div>
+              <div style="color:#e67e22; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase">HIGH</div>
+            </div>
+
+            <div class="rule-row" style="display:grid; grid-template-columns:56px 1fr 70px; padding:0.85rem 1.25rem; align-items:start">
+              <div style="color:#D4AF62; font-weight:700; font-family:monospace; font-size:0.82rem">D05</div>
+              <div>
+                <div class="text-cream-900" style="font-weight:600">Orphan / Dead Nodes</div>
+                <div style="opacity:0.5; font-style:italic; font-size:0.75rem; margin-top:0.2rem">In-degree-zero unreachable nodes and missing trigger nodes</div>
+              </div>
+              <div style="color:#8AA89A; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase">LOW</div>
+            </div>
+
+            <div class="rule-row" style="display:grid; grid-template-columns:56px 1fr 70px; padding:0.85rem 1.25rem; align-items:start">
+              <div style="color:#D4AF62; font-weight:700; font-family:monospace; font-size:0.82rem">D06</div>
+              <div>
+                <div class="text-cream-900" style="font-weight:600">Uncontrolled Execution Loop</div>
+                <div style="opacity:0.5; font-style:italic; font-size:0.75rem; margin-top:0.2rem">Simple cycles lacking bounded SplitInBatches or exit branches</div>
+              </div>
+              <div style="color:#c0392b; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase">CRITICAL</div>
+            </div>
+
+            <div class="rule-row" style="display:grid; grid-template-columns:56px 1fr 70px; padding:0.85rem 1.25rem; align-items:start">
+              <div style="color:#D4AF62; font-weight:700; font-family:monospace; font-size:0.82rem">D07</div>
+              <div>
+                <div class="text-cream-900" style="font-weight:600">Unguarded LLM-to-Action Path</div>
+                <div style="opacity:0.5; font-style:italic; font-size:0.75rem; margin-top:0.2rem">LangChain AI output directly wired to mutating external actions</div>
+              </div>
+              <div style="color:#e67e22; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase">HIGH</div>
+            </div>
+
+            <div class="rule-row" style="display:grid; grid-template-columns:56px 1fr 70px; padding:0.85rem 1.25rem; align-items:start">
+              <div style="color:#D4AF62; font-weight:700; font-family:monospace; font-size:0.82rem">D08</div>
+              <div>
+                <div class="text-cream-900" style="font-weight:600">Sensitive Data Flow to Sink</div>
+                <div style="opacity:0.5; font-style:italic; font-size:0.75rem; margin-top:0.2rem">Passwords, SSNs, keys dereferenced into external network sinks</div>
+              </div>
+              <div style="color:#e67e22; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase">HIGH</div>
+            </div>
+
+            <div class="rule-row" style="display:grid; grid-template-columns:56px 1fr 70px; padding:0.85rem 1.25rem; align-items:start">
+              <div style="color:#D4AF62; font-weight:700; font-family:monospace; font-size:0.82rem">D09</div>
+              <div>
+                <div class="text-cream-900" style="font-weight:600">Risky Code-Node Execution</div>
+                <div style="opacity:0.5; font-style:italic; font-size:0.75rem; margin-top:0.2rem">eval, child_process, fs, subprocess in Code nodes</div>
+              </div>
+              <div style="color:#c0392b; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase">CRITICAL</div>
+            </div>
+
+            <div class="rule-row" style="display:grid; grid-template-columns:56px 1fr 70px; padding:0.85rem 1.25rem; align-items:start">
+              <div style="color:#D4AF62; font-weight:700; font-family:monospace; font-size:0.82rem">D10</div>
+              <div>
+                <div class="text-cream-900" style="font-weight:600">Unknown / Deprecated Type</div>
+                <div style="opacity:0.5; font-style:italic; font-size:0.75rem; margin-top:0.2rem">Unregistered node packages or invalid typeVersion numbers</div>
+              </div>
+              <div style="color:#D4AF62; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase">MEDIUM</div>
+            </div>
+
+            <div class="rule-row" style="display:grid; grid-template-columns:56px 1fr 70px; padding:0.85rem 1.25rem; align-items:start">
+              <div style="color:#D4AF62; font-weight:700; font-family:monospace; font-size:0.82rem">D11</div>
+              <div>
+                <div class="text-cream-900" style="font-weight:600">Disabled Node on Active Path</div>
+                <div style="opacity:0.5; font-style:italic; font-size:0.75rem; margin-top:0.2rem">disabled: true node blocking downstream business logic</div>
+              </div>
+              <div style="color:#8AA89A; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase">INFO</div>
+            </div>
+
+            <div class="rule-row" style="display:grid; grid-template-columns:56px 1fr 70px; padding:0.85rem 1.25rem; align-items:start">
+              <div style="color:#D4AF62; font-weight:700; font-family:monospace; font-size:0.82rem">D12</div>
+              <div>
+                <div class="text-cream-900" style="font-weight:600">Broken Expression Reference</div>
+                <div style="opacity:0.5; font-style:italic; font-size:0.75rem; margin-top:0.2rem">$node["..."] or $('...') referencing renamed or deleted nodes</div>
+              </div>
+              <div style="color:#e67e22; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase">HIGH</div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider" style="max-width:900px">
+
+  <!-- ============================================================ -->
+  <!-- SECTION: DATASET & CORPUS                          -->
+  <!-- ============================================================ -->
+  <section style="padding: 6rem 2rem">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="text-center mb-16">
+        <span class="section-label">Dataset Pipeline</span>
+        <h2 class="text-cream-900 mt-6 leading-snug" style="font-size:2.2rem; font-weight:700">
+          9,120 Real-World Workflows
+        </h2>
+        <p class="mt-4 opacity-60 leading-relaxed mx-auto" style="max-width:560px; font-size:0.95rem; font-style:italic">
+          Collected, validated, canonically hashed, deduplicated, and stratified across
+          six declared provenance classes with a frozen evaluation partition.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+
+        <!-- Dataset funnel visualization -->
+        <div class="flow-card p-8 space-y-6">
+          <div>
+            <img src="images/icon_collect.png" alt="" class="h-8 w-8 mb-4 object-contain opacity-60"
+                 onerror="this.style.display='none'">
+            <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#D4AF62; margin-bottom:0.5rem">Step 1</div>
+            <div class="text-cream-900 font-bold">Collection</div>
+          </div>
+          <div class="space-y-3" style="font-size:0.82rem; opacity:0.65; line-height:1.8">
+            <div>14,624 raw files cloned via shallow git</div>
+            <div>6 declared source repositories</div>
+            <div>Commit SHA + license provenance logging</div>
+          </div>
+        </div>
+
+        <div class="flow-card p-8 space-y-6">
+          <div>
+            <img src="images/icon_dedup.png" alt="" class="h-8 w-8 mb-4 object-contain opacity-60"
+                 onerror="this.style.display='none'">
+            <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#D4AF62; margin-bottom:0.5rem">Step 2</div>
+            <div class="text-cream-900 font-bold">Deduplication</div>
+          </div>
+          <div class="space-y-3" style="font-size:0.82rem; opacity:0.65; line-height:1.8">
+            <div>Layout-invariant canonical AST SHA-256 hash</div>
+            <div>4,987 exact duplicates removed</div>
+            <div>517 malformed files rejected with reasons</div>
+          </div>
+        </div>
+
+        <div class="flow-card p-8 space-y-6">
+          <div>
+            <img src="images/icon_split.png" alt="" class="h-8 w-8 mb-4 object-contain opacity-60"
+                 onerror="this.style.display='none'">
+            <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#D4AF62; margin-bottom:0.5rem">Step 3</div>
+            <div class="text-cream-900 font-bold">Stratified Splits</div>
+          </div>
+          <div class="space-y-3" style="font-size:0.82rem; opacity:0.65; line-height:1.8">
+            <div>Dev: 6,387 &middot; Test (frozen): 2,733</div>
+            <div>Labeling pool: 300 workflows</div>
+            <div>SHA-256 integrity locks on test set</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Provenance bar chart -->
+      <div class="flow-card p-10">
+        <div style="font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; opacity:0.5; margin-bottom:2rem">
+          Provenance Class Distribution &middot; 9,120 Clean Workflows
+        </div>
+        <div class="space-y-5">
+          <div>
+            <div class="flex justify-between mb-2" style="font-size:0.82rem">
+              <span style="opacity:0.8">Community Contributed Templates</span>
+              <span style="color:#D4AF62">4,396 workflows (48.2%)</span>
+            </div>
+            <div style="background:rgba(180,200,190,0.1); height:6px; border-radius:1px">
+              <div style="background:#D4AF62; height:100%; width:48.2%; border-radius:1px"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-2" style="font-size:0.82rem">
+              <span style="opacity:0.8">Official n8n Core Demonstrations</span>
+              <span style="opacity:0.6">2,052 workflows (22.5%)</span>
+            </div>
+            <div style="background:rgba(180,200,190,0.1); height:6px; border-radius:1px">
+              <div style="background:rgba(180,200,190,0.4); height:100%; width:22.5%; border-radius:1px"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-2" style="font-size:0.82rem">
+              <span style="opacity:0.8">Corporate Internal Workflows</span>
+              <span style="opacity:0.6">1,286 workflows (14.1%)</span>
+            </div>
+            <div style="background:rgba(180,200,190,0.1); height:6px; border-radius:1px">
+              <div style="background:rgba(180,200,190,0.3); height:100%; width:14.1%; border-radius:1px"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-2" style="font-size:0.82rem">
+              <span style="opacity:0.8">Tutorial &amp; Educational Samples</span>
+              <span style="opacity:0.6">894 workflows (9.8%)</span>
+            </div>
+            <div style="background:rgba(180,200,190,0.1); height:6px; border-radius:1px">
+              <div style="background:rgba(180,200,190,0.22); height:100%; width:9.8%; border-radius:1px"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-2" style="font-size:0.82rem">
+              <span style="opacity:0.8">Generated / Synthetic Sources</span>
+              <span style="opacity:0.6">447 workflows (4.9%)</span>
+            </div>
+            <div style="background:rgba(180,200,190,0.1); height:6px; border-radius:1px">
+              <div style="background:rgba(180,200,190,0.15); height:100%; width:4.9%; border-radius:1px"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between mb-2" style="font-size:0.82rem">
+              <span style="opacity:0.8">Forum Issue &amp; Exploit Reports</span>
+              <span style="opacity:0.6">45 workflows (0.5%)</span>
+            </div>
+            <div style="background:rgba(180,200,190,0.1); height:6px; border-radius:1px">
+              <div style="background:rgba(180,200,190,0.1); height:100%; width:0.5%; border-radius:1px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="divider" style="max-width:900px">
+
+  <!-- ============================================================ -->
+  <!-- SECTION: ACADEMIC RESULTS                           -->
+  <!-- ============================================================ -->
+  <section style="padding: 6rem 2rem" id="results">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="text-center mb-16">
+        <span class="section-label">Empirical Evaluation</span>
+        <h2 class="text-cream-900 mt-6" style="font-size:2.2rem; font-weight:700">Academic Results</h2>
+        <p class="mt-4 opacity-60 leading-relaxed mx-auto" style="max-width:560px; font-size:0.95rem; font-style:italic">
+          Benchmarked against industry baselines on 50 isolated synthetic mutants with
+          95% non-parametric bootstrap confidence intervals.
+        </p>
+      </div>
+
+      <!-- Results table -->
+      <div style="border:1px solid rgba(180,200,190,0.12); border-radius:2px; overflow:hidden; margin-bottom:3rem">
+        <div style="background:rgba(14,20,16,0.9); display:grid; grid-template-columns:2fr 1fr 1fr 1fr 2fr 1fr; padding:0.85rem 1.5rem; border-bottom:1px solid rgba(180,200,190,0.15); font-size:0.65rem; letter-spacing:0.18em; text-transform:uppercase; opacity:0.5; gap:1rem">
+          <div>System</div><div>Recall</div><div>Precision</div><div>F<sub>1</sub> Score</div><div>95% CI (F<sub>1</sub>)</div><div>Detected</div>
+        </div>
+        <!-- Our System -->
+        <div style="background:rgba(212,175,98,0.07); display:grid; grid-template-columns:2fr 1fr 1fr 1fr 2fr 1fr; padding:1.1rem 1.5rem; border-bottom:1px solid rgba(180,200,190,0.08); font-size:0.85rem; gap:1rem; align-items:center">
+          <div>
+            <div class="text-cream-900 font-bold">Workflow Sentinel</div>
+            <div style="font-size:0.72rem; opacity:0.5; font-style:italic; margin-top:0.2rem">Static Rules + Inter-Procedural Taint</div>
+          </div>
+          <div style="color:#D4AF62; font-weight:700">82.0%</div>
+          <div style="color:#D4AF62; font-weight:700">100.0%</div>
+          <div style="color:#D4AF62; font-weight:700; font-size:1rem">0.901</div>
+          <div style="opacity:0.7; font-size:0.78rem; font-style:italic">[0.824, 0.958]</div>
+          <div class="text-cream-900 font-bold">41 / 50</div>
+        </div>
+        <!-- valn8n -->
+        <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr 2fr 1fr; padding:1rem 1.5rem; border-bottom:1px solid rgba(180,200,190,0.06); font-size:0.85rem; gap:1rem; opacity:0.65; align-items:center">
+          <div>
+            <div>valn8n</div>
+            <div style="font-size:0.72rem; opacity:0.5; font-style:italic; margin-top:0.2rem">Structural Schema Linter</div>
+          </div>
+          <div>16.0%</div><div>100.0%</div><div>0.276</div>
+          <div style="font-size:0.78rem; font-style:italic">[0.113, 0.413]</div>
+          <div>8 / 50</div>
+        </div>
+        <!-- naive_regex -->
+        <div style="display:grid; grid-template-columns:2fr 1fr 1fr 1fr 2fr 1fr; padding:1rem 1.5rem; font-size:0.85rem; gap:1rem; opacity:0.45; align-items:center">
+          <div>
+            <div>naive_regex</div>
+            <div style="font-size:0.72rem; opacity:0.5; font-style:italic; margin-top:0.2rem">Text Keyword Pattern Search</div>
+          </div>
+          <div>2.0%</div><div>100.0%</div><div>0.039</div>
+          <div style="font-size:0.78rem; font-style:italic">[0.000, 0.113]</div>
+          <div>1 / 50</div>
+        </div>
+      </div>
+
+      <!-- Ablation insight cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="feature-card p-8">
+          <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#D4AF62; margin-bottom:1rem">Ablation Finding</div>
+          <div class="text-cream-900 font-bold mb-3" style="font-size:1rem">Data-Flow Engine Impact</div>
+          <p style="font-size:0.85rem; opacity:0.65; line-height:1.8">
+            Adding the inter-procedural taint analysis to the static rules-only baseline increased
+            detection of D08 Sensitive Data Flow findings from <strong class="text-cream-900">0</strong> to
+            <strong class="text-cream-900">45</strong> in the real-world development dataset.
+            D07 Unguarded LLM findings grew from 62 to 114.
+          </p>
+        </div>
+        <div class="feature-card p-8">
+          <div style="font-size:0.6rem; letter-spacing:0.2em; text-transform:uppercase; color:#D4AF62; margin-bottom:1rem">Real-World Prevalence</div>
+          <div class="text-cream-900 font-bold mb-3" style="font-size:1rem">95% of Workflows are Flawed</div>
+          <p style="font-size:0.85rem; opacity:0.65; line-height:1.8">
+            Analysis of 100 randomly-sampled development workflows found that
+            <strong class="text-cream-900">95 (95%)</strong> contained at least one defect finding,
+            with an average of <strong class="text-cream-900">14.39 findings per workflow</strong>.
+            Only 5 workflows were completely clean.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <hr class="divider" style="max-width:900px">
+
+  <!-- ============================================================ -->
+  <!-- CTA SECTION                                         -->
+  <!-- ============================================================ -->
+  <section style="padding: 8rem 2rem">
+    <div class="max-w-3xl mx-auto text-center space-y-8">
+
+      <span class="section-label">Interactive Studio</span>
+
+      <h2 class="text-cream-900" style="font-size:2.5rem; font-weight:700; line-height:1.2">
+        Try the Analysis<br>Studio Live
+      </h2>
+
+      <p class="leading-loose opacity-60 mx-auto" style="font-size:0.95rem; max-width:480px">
+        Load any n8n workflow JSON, inspect the execution graph topology, trace taint flows
+        from untrusted sources to dangerous sinks, and synthesize an RFC 6902 repair patch
+        &mdash; entirely in your browser, with no installation required.
+      </p>
+
+      <div class="flex flex-wrap gap-6 justify-center pt-4">
+        <a href="app.html" class="btn-primary" style="display:inline-flex; align-items:center; justify-content:center; text-decoration:none; cursor:pointer; font-size:0.85rem; padding:1rem 3rem">Open Workflow Sentinel Studio &rarr;</a>
+      </div>
+
+      <div style="font-size:0.72rem; opacity:0.35; font-style:italic; margin-top:2rem; letter-spacing:0.05em">
+        Zero cloud API dependency &middot; 100% local execution &middot; No installation required
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER                                              -->
+  <!-- ============================================================ -->
+  <footer style="border-top:1px solid rgba(180,200,190,0.1); padding:3rem 2rem">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+
+      <div class="flex items-center gap-4">
+        <img src="images/logo.png" alt="Logo" class="h-6 w-6 object-contain opacity-40"
+             onerror="this.style.display='none'">
+        <div style="font-size:0.7rem; opacity:0.35; letter-spacing:0.15em; text-transform:uppercase">
+          Workflow Sentinel &middot; Final Year Research Thesis &middot; Computer Science
+        </div>
+      </div>
+
+      <div class="flex items-center gap-8" style="font-size:0.72rem; opacity:0.35; letter-spacing:0.12em; text-transform:uppercase">
+        <span>9,120 Workflows</span>
+        <span style="opacity:0.3">&middot;</span>
+        <span>12 Defect Classes</span>
+        <span style="opacity:0.3">&middot;</span>
+        <span>88 Unit Tests Passing</span>
+        <span style="opacity:0.3">&middot;</span>
+        <span>RFC 6902 Repair</span>
+      </div>
+
+    </div>
+  </footer>
+
+  <script>
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    // Animate stat bars on scroll
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.transition = 'width 1.2s cubic-bezier(0.16, 1, 0.3, 1)';
+        }
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('[style*="width:"]').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
+
+

@@ -716,6 +716,30 @@ def repair_cmd(
         console.print(f"[bold green]Saved repaired workflow to {output}[/bold green]")
 
 
+@app.command("ui")
+def start_ui(
+    host: str = typer.Option("127.0.0.1", "--host", "-h", help="Host interface to bind the web server"),
+    port: int = typer.Option(8000, "--port", "-p", help="Port to listen on"),
+    open_browser: bool = typer.Option(True, "--open/--no-open", help="Automatically open browser on start"),
+) -> None:
+    """Launch the interactive FlowLint web dashboard."""
+    import threading
+    import time
+    import webbrowser
+    import uvicorn
+    from flowlint.web.app import app as fastapi_app
+
+    url = f"http://{host}:{port}"
+    console.print(f"[bold green]Starting FlowLint Interactive UI at[/bold green] [bold cyan]{url}[/bold cyan]")
+    if open_browser:
+        def _open():
+            time.sleep(1.0)
+            webbrowser.open(url)
+        threading.Thread(target=_open, daemon=True).start()
+
+    uvicorn.run(fastapi_app, host=host, port=port, log_level="info")
+
+
 if __name__ == "__main__":
     app()
 
